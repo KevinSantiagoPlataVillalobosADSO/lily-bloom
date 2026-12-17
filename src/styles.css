@@ -1,0 +1,110 @@
+@font-face {
+  font-family: 'Lily Mono';
+  src: url('/fonts/mono.woff2') format('woff2');
+  font-weight: 600;
+  font-display: block;
+}
+
+:root {
+  color-scheme: dark;
+  --ground: #020203;
+  --ink: #c9d1de;
+  --ink-quiet: #7c8698;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  background: var(--ground);
+  color: var(--ink-quiet);
+  font: 600 0.75rem/1.5 'Lily Mono', ui-monospace, Consolas, monospace;
+  -webkit-font-smoothing: antialiased;
+}
+
+.lily {
+  position: relative;
+  height: 100dvh;
+}
+
+.lily__canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.lily__footer {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 0 max(2rem, env(safe-area-inset-right)) max(1.25rem, env(safe-area-inset-bottom))
+    max(2rem, env(safe-area-inset-left));
+  pointer-events: none;
+}
+
+.lily__footer p {
+  margin: 0;
+  text-wrap: balance;
+}
+
+.lily__footer button {
+  min-height: 2.75rem;
+  margin-right: -0.75rem;
+  padding: 0 0.75rem;
+  border: 0;
+  background: none;
+  color: var(--ink-quiet);
+  font: inherit;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: color 400ms ease;
+}
+
+.lily[data-stage='rest'] .lily__footer button {
+  color: var(--ink);
+}
+
+.lily__footer button:hover {
+  color: #fff;
+}
+
+.lily__footer button:focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: -6px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .lily__footer {
+    flex-direction: column;
+    gap: 0.25rem;
+    padding-top: 6rem;
+    background: linear-gradient(transparent, var(--ground) 5.5rem); /* el tallo se pierde antes del texto */
+    text-align: center;
+  }
+
+  .lily__footer button {
+    margin-right: 0;
+  }
+}
