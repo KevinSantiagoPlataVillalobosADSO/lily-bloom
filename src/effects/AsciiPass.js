@@ -12,6 +12,8 @@ import {
 import vertexShader from '../shaders/ascii.vert?raw';
 import asciiFragment from '../shaders/ascii.frag?raw';
 import cellsFragment from '../shaders/cells.frag?raw';
+import skyPars from '../shaders/sky.glsl?raw';
+import { FIREFLY_COUNT, RIPPLE_COUNT, RIPPLE_SPEED } from '../interaction/touchField';
 import { GLYPHS, createGlyphAtlas } from './glyphAtlas';
 
 const CELL_ASPECT = 0.68; // ancho/alto: interlineado algo más cerrado que el de un texto
@@ -27,7 +29,7 @@ const CELL_ASPECT = 0.68; // ancho/alto: interlineado algo más cerrado que el d
  * celda necesita. El coste depende de la densidad, no del tamaño de pantalla.
  */
 export class AsciiPass extends Pass {
-  constructor(scene, camera, { viewMesh = false } = {}) {
+  constructor(scene, camera, field, { viewMesh = false } = {}) {
     super('AsciiPass');
     this.scene3D = scene;
     this.camera3D = camera;
@@ -57,8 +59,14 @@ export class AsciiPass extends Pass {
     this.cellMaterial = new ShaderMaterial({
       ...common,
       name: 'AsciiCells',
-      fragmentShader: cellsFragment,
-      defines: { SUB_X: 4, SUB_Y: 6 },
+      fragmentShader: skyPars + cellsFragment,
+      defines: {
+        SUB_X: 4,
+        SUB_Y: 6,
+        RIPPLES: RIPPLE_COUNT,
+        FIREFLIES: FIREFLY_COUNT,
+        RIPPLE_SPEED: RIPPLE_SPEED.toFixed(3),
+      },
       uniforms: {
         tScene: { value: this.sceneTarget.texture },
         tDepth: { value: this.sceneTarget.depthTexture },
@@ -70,6 +78,16 @@ export class AsciiPass extends Pass {
         uGain: { value: 1.0 },
         uDepthCue: { value: 0.5 },
         uDetail: { value: 0.55 },
+        uShadowTint: { value: new Color('#8494ad') },
+        uLightTint: { value: new Color('#ffffff') },
+        uAspect: { value: 1 },
+        uTime: { value: 0 },
+        uDawn: { value: 0 },
+        // Referencias vivas: touchField las actualiza en cada fotograma.
+        uFlower: { value: field.flower },
+        uTouch: { value: field.touch },
+        uRipples: { value: field.ripples },
+        uFireflies: { value: field.fireflies },
       },
     });
     this.asciiMaterial = new ShaderMaterial({
@@ -87,9 +105,10 @@ export class AsciiPass extends Pass {
         uTime: { value: 0 },
         uShimmer: { value: 0.03 },
         uVeil: { value: 0 },
-        uShadowTint: { value: new Color('#8494ad') },
-        uLightTint: { value: new Color('#ffffff') },
-        uBackground: { value: new Color('#020203') },
+        uDawn: { value: 0 },
+        uResolution: { value: this.resolution },
+        uNight: { value: new Color('#04060e') },
+        uHorizon: { value: new Color('#6b3036') },
       },
     });
     this.fullscreenMaterial = this.asciiMaterial;
@@ -126,6 +145,7 @@ export class AsciiPass extends Pass {
     const [sx, sy] = this.samples;
 
     this.grid.set(columns, rows);
+    this.cellMaterial.uniforms.uAspect.value = width / height;
     this.cellTarget.setSize(columns, rows);
     this.sceneTarget.setSize(columns * sx, rows * sy);
 

@@ -14,7 +14,7 @@ export const STAGES = ['closed', 'initial', 'intermediate', 'full', 'rest'];
 const OPENING_ORDER = [0, 4, 2, 3, 1, 5];
 
 const CLOSED_TEPAL = { open: 0, curl: 0, flatten: 0, expand: 0, ruffle: 0 };
-const CLOSED_FLOWER = { nod: 0, stamens: 0, rest: 0 };
+const CLOSED_FLOWER = { nod: 0, stamens: 0, rest: 0, dawn: 0 };
 
 /**
  * Aceleración orgánica: el capullo cede despacio, se despliega y se asienta
@@ -33,7 +33,7 @@ const stageFor = (progress) => {
  * Controla la floración. Los componentes 3D leen `tepals` y `flower` en cada
  * fotograma; nada de esto pasa por el estado de React.
  */
-export function createBloomController({ reducedMotion = false, onStage } = {}) {
+export function createBloomController({ reducedMotion = false, onStage, onOpen, onClose } = {}) {
   const tepals = Array.from({ length: 6 }, () => ({ ...CLOSED_TEPAL }));
   const flower = { ...CLOSED_FLOWER };
   const view = { veil: 0 }; // 0 = negro, 1 = escena visible
@@ -71,6 +71,7 @@ export function createBloomController({ reducedMotion = false, onStage } = {}) {
   });
   add(flower, { nod: 0 }, { nod: 1 }, duration * 1.15, 0, 'sine.inOut');
   add(flower, { stamens: 0 }, { stamens: 1 }, duration * 0.85, duration * 0.36);
+  add(flower, { dawn: 0 }, { dawn: 1 }, duration * 1.25, duration * 0.15, 'sine.inOut');
   add(flower, { rest: 0 }, { rest: 1 }, 1.6, '>-1', 'sine.inOut');
 
   const stop = () => {
@@ -112,6 +113,7 @@ export function createBloomController({ reducedMotion = false, onStage } = {}) {
   const play = (delay = 0) => {
     stop();
     setStage('closed');
+    onOpen?.();
     transition = gsap.delayedCall(delay, () => timeline.restart());
   };
 
@@ -156,6 +158,7 @@ export function createBloomController({ reducedMotion = false, onStage } = {}) {
       if (reducedMotion) {
         seek(1);
         gsap.to(view, { veil: 1, duration: 1.2, ease: 'sine.out' });
+        onOpen?.();
         return;
       }
       seek(0);
@@ -163,12 +166,13 @@ export function createBloomController({ reducedMotion = false, onStage } = {}) {
       play(1.3);
     },
 
-    /** BLOOM AGAIN: cierra la flor y repite la apertura. */
+    /** «Vuelve a florecer»: cierra la flor y repite la apertura. */
     replay() {
       if (reducedMotion) {
         playStills();
         return;
       }
+      onClose?.();
       close().eventCallback('onComplete', () => {
         timeline.pause(0);
         bloom.progress = 0;

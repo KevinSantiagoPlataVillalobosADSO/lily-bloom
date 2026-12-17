@@ -14,7 +14,7 @@ const QUALITY = [
   { dpr: 2, samples: [4, 6], shadow: 1024 },
 ];
 
-export function FlowerScene({ controller, density = 1, viewMesh = false }) {
+export function FlowerScene({ controller, field, reservedRef, density = 1, viewMesh = false }) {
   const [level, setLevel] = useState(QUALITY.length - 1);
   const quality = QUALITY[level];
 
@@ -25,14 +25,15 @@ export function FlowerScene({ controller, density = 1, viewMesh = false }) {
       dpr={[1, quality.dpr]}
       camera={{ fov: 28, near: 1, far: 40, position: [0, 1, 9] }}
       gl={{ antialias: false, alpha: false, stencil: false, depth: false, powerPreference: 'high-performance' }}
-      fallback={<p>Lily Bloom necesita WebGL para dibujar la flor.</p>}
+      fallback={<p>Esta flor necesita WebGL para poder dibujarse.</p>}
     >
       <QualityGovernor level={level} onDecline={() => setLevel((l) => Math.max(0, l - 1))} />
-      <CameraRig still={controller.reducedMotion} />
+      <CameraRig field={field} reservedRef={reservedRef} still={controller.reducedMotion} />
       <Lights controller={controller} shadowSize={quality.shadow} />
-      <LilyFlower controller={controller} />
+      <LilyFlower controller={controller} breeze={field.breeze} />
       <AsciiRenderer
         controller={controller}
+        field={field}
         density={density}
         samples={quality.samples}
         viewMesh={viewMesh}

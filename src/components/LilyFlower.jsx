@@ -15,7 +15,7 @@ const TILT = { closed: 10 * DEG, open: 57 * DEG };
 const NECK = { closed: [-0.95, 0.1], open: [-0.42, -0.45] }; // (y, z)
 
 /** La planta completa: corola, estambres, tallo y hojas. */
-export function LilyFlower({ controller }) {
+export function LilyFlower({ controller, breeze }) {
   const head = useRef(null);
   const geometry = useMemo(() => createPetalGeometry(), []);
   useEffect(() => () => geometry.dispose(), [geometry]);
@@ -35,6 +35,7 @@ export function LilyFlower({ controller }) {
     const { nod, rest } = controller.flower;
     const time = controller.reducedMotion ? 0 : clock.elapsedTime;
 
+    const gust = breeze.side * 0.05;
     const sway = 0.014 * Math.sin(time * 0.43) + 0.008 * Math.sin(time * 0.91 + 1.3);
     const tilt = lerp(TILT.closed, TILT.open, nod) + sway * (0.5 + rest);
     const y = lerp(NECK.closed[0], NECK.open[0], nod);
@@ -45,7 +46,7 @@ export function LilyFlower({ controller }) {
     curve.p2.set(0, y - Math.cos(tilt) * 1.25, z - Math.sin(tilt) * 1.25);
 
     head.current.position.copy(curve.p3);
-    head.current.rotation.set(tilt, 0, sway * 0.6);
+    head.current.rotation.set(tilt, 0, sway * 0.6 - gust);
     // Prioridad -1: la curva se actualiza antes de que la lean Stem y Petal.
   }, -1);
 
@@ -54,7 +55,7 @@ export function LilyFlower({ controller }) {
       <Stem curve={curve} geometry={geometry} />
       <group ref={head}>
         {TEPALS.map((index) => (
-          <Petal key={index} index={index} geometry={geometry} controller={controller} />
+          <Petal key={index} index={index} geometry={geometry} controller={controller} breeze={breeze} />
         ))}
         <Stamens controller={controller} />
       </group>

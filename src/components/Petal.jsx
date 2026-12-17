@@ -9,7 +9,7 @@ const COLORS = { sepal: '#e6ebf3', petal: '#f7f9fd' };
  * Un tépalo. Comparte la geometría con los demás, pero tiene material, forma
  * y estado de animación propios, así que se mueve de manera independiente.
  */
-export function Petal({ index, geometry, controller }) {
+export function Petal({ index, geometry, controller, breeze }) {
   const shape = useMemo(() => createTepalShape(index), [index]);
   const { material, depthMaterial, uniforms } = useMemo(
     () => createPetalMaterials({ shape, color: COLORS[shape.whorl] }),
@@ -47,6 +47,8 @@ export function Petal({ index, geometry, controller }) {
       const p = shape.swayPhase;
       const amplitude = 0.006 + 0.026 * state.open;
       motion.lean = amplitude * (Math.sin(t * 0.62 + p) + 0.5 * Math.sin(t * 1.13 + p * 2.3));
+      // Temblor cuando una onda alcanza la flor.
+      motion.lean += breeze.amount * (0.02 + 0.06 * state.open) * Math.sin(t * 7.5 + p);
     }
 
     const segment = writeSpine(spine, shape, state, motion);

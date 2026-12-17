@@ -1,7 +1,8 @@
 // Paso 1 — Análisis. Un fragmento de salida por celda de la rejilla:
-// promedia la escena 3D dentro de la celda y calcula su luminosidad.
+// promedia la escena 3D dentro de la celda, calcula su luminosidad y la
+// compone sobre el cielo (sky.glsl, que se antepone a este archivo).
 //
-// Salida: rgb = tinte normalizado, a = nivel de luz [0, 1]
+// Salida: rgb = color del trazo, a = nivel de luz [0, 1]
 
 uniform sampler2D tScene;
 uniform sampler2D tDepth;
@@ -13,6 +14,8 @@ uniform float uGamma;
 uniform float uGain;
 uniform float uDepthCue;
 uniform float uDetail;
+uniform vec3 uShadowTint;
+uniform vec3 uLightTint;
 
 const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
 
@@ -64,6 +67,16 @@ void main() {
   // a ".,:".
   float level = pow(max(luma, 0.0), uGamma) * uGain;
 
+  level = clamp(level, 0.0, 1.0);
+
   vec3 tint = color / max(max(color.r, max(color.g, color.b)), 1e-4);
-  gl_FragColor = vec4(tint, clamp(level, 0.0, 1.0));
+  vec3 tone = mix(uShadowTint, uLightTint, smoothstep(0.1, 0.85, level)) * tint;
+
+  // El cielo se apaga junto a la silueta: un margen oscuro separa la flor.
+  vec4 backdrop = sky(uv, floor(gl_FragCoord.xy));
+  backdrop.a *= (1.0 - average.a) * (1.0 - 0.9 * min(surround.y / 6.0, 1.0));
+
+  float total = level + backdrop.a;
+  vec3 ink = (tone * level + backdrop.rgb * backdrop.a) / max(total, 1e-4);
+  gl_FragColor = vec4(ink, min(total, 1.0));
 }

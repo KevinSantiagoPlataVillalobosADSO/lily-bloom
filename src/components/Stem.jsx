@@ -22,7 +22,7 @@ export function Stem({ curve, geometry }) {
     [],
   );
   const { material, depthMaterial } = useMemo(
-    () => createTubeMaterials({ color: '#bcc6d1', roughness: 0.75, fade: [0.05, 0.6] }),
+    () => createTubeMaterials({ color: '#bcc6d1', roughness: 0.75, fade: [0.05, 0.6], glow: 0.2 }),
     [],
   );
 

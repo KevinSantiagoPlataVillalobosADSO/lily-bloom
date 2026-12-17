@@ -1,6 +1,6 @@
 # Lily Bloom
 
-Un lirio 3D procedural, dibujado por completo con caracteres ASCII en tiempo real, que florece lentamente.
+Una flor que no muere: un lirio 3D procedural, dibujado con caracteres ASCII en tiempo real, que florece mientras amanece y se escribe un mensaje.
 
 **[Ver en vivo](https://kevinsantiagoplatavillalobosadso.github.io/lily-bloom/)**
 
@@ -16,13 +16,15 @@ Cada `git push` a `main` compila y publica el sitio en GitHub Pages (`.github/wo
 ## Cómo funciona
 
 ```
-geometría procedural ─► escena 3D ─► celdas ─► glifos ─► resplandor ─► pantalla
-   (CPU + vertex)        (textura)   (luz)    (atlas)
+geometría procedural ─► escena 3D ─► celdas + cielo ─► glifos ─► resplandor ─► pantalla
+   (CPU + vertex)        (textura)       (luz)          (atlas)
 ```
 
 1. **Forma.** Cada tépalo es una malla fija `(u, v, cara)`. La CPU calcula una espina de 33 puntos por tépalo y el vertex shader levanta la superficie a su alrededor (ancho, curvatura, nervio, ondulación, grosor). Ninguna geometría se reconstruye durante la animación.
 2. **Floración.** GSAP mueve cinco valores por tépalo (`open`, `curl`, `flatten`, `expand`, `ruffle`) con relojes distintos: primero cede la base, luego se aplana la lámina y al final se recurva la punta.
-3. **ASCII.** La escena se dibuja en una textura con solo las muestras que necesita cada carácter. `cells.frag` obtiene la luz de cada celda y `ascii.frag` elige el glifo y lo copia del atlas a escala 1:1.
+3. **ASCII.** La escena se dibuja en una textura con solo las muestras que necesita cada carácter. `cells.frag` obtiene la luz de cada celda, la compone sobre el cielo (`sky.glsl`) y `ascii.frag` elige el glifo y lo copia del atlas a escala 1:1.
+4. **Cielo.** Estrellas, nubes y amanecer se calculan por celda y avanzan con la floración. `touchField.js` añade lo que responde al tacto: ondas de luz, luciérnagas que siguen el dedo y la brisa que mueve los pétalos.
+5. **Mensaje.** La máquina de escribir comparte reloj con la flor: la última línea se escribe justo cuando termina de abrirse.
 
 ## Estructura
 
@@ -30,16 +32,19 @@ geometría procedural ─► escena 3D ─► celdas ─► glifos ─► respla
 | --- | --- |
 | `src/geometry` | Forma botánica, mallas y tubos de Bézier instanciados |
 | `src/materials` | Materiales estándar de three.js con deformación GLSL |
-| `src/shaders` | `ascii.vert`, `ascii.frag`, `cells.frag` y deformaciones |
-| `src/animation` | `bloomAnimation.js`: estados, línea de tiempo, cierre y repetición |
+| `src/shaders` | `ascii.vert`, `ascii.frag`, `cells.frag`, `sky.glsl` y deformaciones |
+| `src/animation` | `bloomAnimation.js` (floración) y `typewriter.js` (mensaje) |
+| `src/interaction` | `touchField.js`: ondas, luciérnagas y brisa |
 | `src/effects` | Atlas de glifos, pase ASCII y resplandor |
-| `src/components` | Flor, tépalos, estambres, tallo y hojas |
-| `src/scene` | Canvas, cámara, luces y control de calidad |
+| `src/components` | Flor, tépalos, estambres, tallo, hojas y mensaje |
+| `src/scene` | Canvas, encuadre, cámara, luces y control de calidad |
 
 ## Ajustes
 
 | Qué | Dónde |
 | --- | --- |
+| Texto del mensaje y ritmo de escritura | `MESSAGE`, `PACE` y `PAUSES` en `src/animation/typewriter.js` |
+| Colores del amanecer | `dawnRamp` en `src/shaders/sky.glsl` |
 | Duración y retraso entre pétalos | `bloom` en `src/animation/bloomAnimation.js` |
 | Densidad de caracteres | teclas `+` / `-`, o `?density=1.4` (de 0.6 a 1.8) |
 | Paleta de caracteres | `GLYPHS` en `src/effects/glyphAtlas.js` |
@@ -47,6 +52,6 @@ geometría procedural ─► escena 3D ─► celdas ─► glifos ─► respla
 | Silueta y apertura del tépalo | `WHORLS` en `src/geometry/petalShape.js` |
 | Ver la malla 3D sin ASCII | `?view=mesh` |
 
-Con `prefers-reduced-motion` la flor aparece ya abierta e inmóvil, y BLOOM AGAIN muestra la floración como cuatro imágenes fijas con fundidos.
+Con `prefers-reduced-motion` la flor y el mensaje aparecen completos e inmóviles, y «Vuelve a florecer» muestra la floración como cuatro imágenes fijas con fundidos.
 
 Fuente: JetBrains Mono, licencia SIL OFL 1.1 (`public/fonts/OFL.txt`).

@@ -1,34 +1,39 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import { MathUtils } from 'three';
+import { composeFrame } from './layout';
 
-const TARGET_Y = -0.16;
-const FRAME_HEIGHT = 4.25; // altura visible mínima, en unidades de escena
-const FRAME_WIDTH = 3.75; // ancho que debe caber siempre (pantallas verticales)
+const TARGET_Y = -0.12;
 const ELEVATION = 0.1;
 
 /**
- * Encuadre adaptable y deriva muy lenta de la cámara. El puntero añade un
- * leve paralaje que hace evidente que la escena es tridimensional.
+ * Encuadre adaptable y deriva muy lenta de la cámara. El dedo o el cursor
+ * añaden un leve paralaje que hace evidente que la escena es tridimensional.
  */
-export function CameraRig({ still = false }) {
+export function CameraRig({ field, reservedRef, still = false }) {
   const camera = useThree((state) => state.camera);
   const size = useThree((state) => state.size);
   const distance = useRef(9);
   const offset = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
-    const aspect = size.width / Math.max(size.height, 1);
-    const height = Math.max(FRAME_HEIGHT, FRAME_WIDTH / aspect);
-    distance.current = height / 2 / Math.tan(MathUtils.degToRad(camera.fov / 2));
-  }, [camera, size]);
+    const { width, height } = size;
+    const reserved = reservedRef.current?.getBoundingClientRect().bottom ?? 0;
+    const frame = composeFrame(size, reserved);
+    distance.current = frame.visibleHeight / 2 / Math.tan(MathUtils.degToRad(camera.fov / 2));
+    // Desplaza la imagen, no la cámara: la perspectiva de la flor no cambia.
+    camera.setViewOffset(width, height, -frame.offsetX, -frame.offsetY, width, height);
+    field.setAspect(width / height);
+    field.flower.set((width / 2 + frame.offsetX) / height, 0.5 - frame.offsetY / height);
+  }, [camera, size, field, reservedRef]);
 
-  useFrame(({ clock, pointer }, delta) => {
+  useFrame(({ clock }, delta) => {
+    field.update(delta, clock.elapsedTime);
+
     const time = still ? 0 : clock.elapsedTime;
-    const follow = still ? 0 : 1;
     const ease = 1 - Math.exp(-Math.min(delta, 0.1) * 1.6);
-    offset.current.x += (pointer.x * 0.2 * follow - offset.current.x) * ease;
-    offset.current.y += (pointer.y * 0.09 * follow - offset.current.y) * ease;
+    offset.current.x += (field.pointer.x * 0.2 - offset.current.x) * ease;
+    offset.current.y += (field.pointer.y * 0.09 - offset.current.y) * ease;
 
     const yaw = 0.085 * Math.sin(time * 0.16) + offset.current.x;
     const pitch = ELEVATION + 0.02 * Math.sin(time * 0.21 + 1) + offset.current.y;

@@ -10,9 +10,10 @@ uniform float uGlyphs;     // número de glifos de la paleta
 uniform float uTime;
 uniform float uShimmer;    // cuánto titilan los caracteres
 uniform float uVeil;       // 0 = negro, 1 = visible
-uniform vec3 uShadowTint;
-uniform vec3 uLightTint;
-uniform vec3 uBackground;
+uniform float uDawn;
+uniform vec2 uResolution;
+uniform vec3 uNight;       // fondo continuo bajo los caracteres
+uniform vec3 uHorizon;     // su color en el horizonte, al amanecer
 
 float hash(vec3 p) {
   p = fract(p * vec3(0.1031, 0.1030, 0.0973));
@@ -48,8 +49,9 @@ void main() {
   float ink = texelFetch(tAtlas, ivec2(int(index) * cellSize.x + local.x, local.y), 0).r;
 
   // El brillo del trazo acompaña al glifo y refuerza el volumen.
-  vec3 tone = mix(uShadowTint, uLightTint, smoothstep(0.1, 0.85, level)) * data.rgb;
   float strength = mix(0.38, 1.12, smoothstep(0.05, 0.95, level));
-  gl_FragColor = vec4(uBackground + tone * ink * strength, 1.0);
+  float low = 1.0 - gl_FragCoord.y / uResolution.y;
+  vec3 ground = mix(uNight, uHorizon, low * low * low * uDawn * uVeil);
+  gl_FragColor = vec4(ground + data.rgb * ink * strength, 1.0);
 #endif
 }

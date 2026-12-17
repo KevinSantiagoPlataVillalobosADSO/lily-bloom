@@ -11,7 +11,7 @@ export function Leaf({ geometry, azimuth, length, width, lift, droop }) {
     () =>
       createPetalMaterials({
         shape: { length, width, twist: 0.35, sideBend: 0.06, rufflePhase: azimuth },
-        color: '#828d98',
+        color: '#a9b4be',
         roughness: 0.7,
         look: { claw: 0.35, relief: [0.03, 0.012, 0.0], occlusion: 0.35, translucency: 0.3, thickness: 0.018 },
       }),
