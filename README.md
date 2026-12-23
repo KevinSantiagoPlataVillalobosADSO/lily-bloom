@@ -1,5 +1,7 @@
 # Lily Bloom
 
+Una pequeña colección con dos piezas: la flor y una canción con su letra y una foto.
+
 Una flor que no muere: un lirio 3D procedural, dibujado con caracteres ASCII en tiempo real, que florece mientras amanece y se escribe un mensaje.
 
 **[Ver en vivo](https://kevinsantiagoplatavillalobosadso.github.io/lily-bloom/)**
@@ -30,6 +32,8 @@ geometría procedural ─► escena 3D ─► celdas + cielo ─► glifos ─�
 
 | Carpeta | Contenido |
 | --- | --- |
+| `src/views` | Las dos piezas: `BloomView` y `SongView` |
+| `src/content` | Textos: menú y canción |
 | `src/geometry` | Forma botánica, mallas y tubos de Bézier instanciados |
 | `src/materials` | Materiales estándar de three.js con deformación GLSL |
 | `src/shaders` | `ascii.vert`, `ascii.frag`, `cells.frag`, `sky.glsl` y deformaciones |
@@ -44,6 +48,12 @@ geometría procedural ─► escena 3D ─► celdas + cielo ─► glifos ─�
 | Qué | Dónde |
 | --- | --- |
 | Texto del mensaje y ritmo de escritura | `MESSAGE`, `PACE` y `PAUSES` en `src/animation/typewriter.js` |
+| Pedazo de la canción que suena | `START`, `FADE` y `END` en `scripts/clip.mjs`, y luego `npm run clip` |
+| Canción completa y su letra (no se suben) | `assets/multi.mp3` y `assets/multi.lrc` |
+| Foto | `assets/photo.jpg` |
+| Botón y aspecto de cada verso (palabra grande, movimiento, fondo, foto) | `looks` en `src/content/song.js` |
+| Dibujo de los fondos de la canción | `src/effects/songScenes.js` |
+| Vino tinto de la canción | `--wine` y `--wine-light` en `src/styles/base.css` |
 | Colores del amanecer | `dawnRamp` en `src/shaders/sky.glsl` |
 | Duración y retraso entre pétalos | `bloom` en `src/animation/bloomAnimation.js` |
 | Densidad de caracteres | teclas `+` / `-`, o `?density=1.4` (de 0.6 a 1.8) |

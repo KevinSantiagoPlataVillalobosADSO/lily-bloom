@@ -10,6 +10,30 @@
   --night: #04060e;
   --paper: #f6ecdf;
   --ember: #ffd08a;
+
+  /* Escala de grises de la colección. */
+  --gray-0: #0b0b0c;
+  --gray-1: #161617;
+  --gray-2: #242426;
+  --gray-3: #48484b;
+  --gray-4: #97979b;
+  --gray-5: #c9c9cc;
+  --gray-6: #ebebec;
+  --accent: var(--gray-6);
+
+  /* Vino tinto apagado, solo para el libro y la canción: --wine es tinta
+     sobre papel y relleno; --wine-light, lo mismo legible sobre negro. */
+  --wine: #74303f;
+  --wine-light: #c9808e;
+
+  --bar: calc(3.5rem + env(safe-area-inset-top));
+  --serif: Georgia, 'Noto Serif', 'Times New Roman', serif;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.poems,
+.song {
+  --accent: var(--wine-light);
 }
 
 * {
@@ -35,7 +59,7 @@ body {
 
 .lily {
   position: relative;
-  height: 100svh;
+  height: 100%;
   touch-action: none; /* el dedo dibuja ondas en lugar de desplazar la página */
   user-select: none;
   -webkit-user-select: none;
@@ -55,7 +79,7 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: max(1.75rem, env(safe-area-inset-top)) 1.25rem max(1.5rem, env(safe-area-inset-bottom));
+  padding: calc(var(--bar) + 0.25rem) 1.25rem max(1.5rem, env(safe-area-inset-bottom));
   pointer-events: none;
 }
 

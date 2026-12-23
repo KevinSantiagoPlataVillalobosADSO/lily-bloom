@@ -22,3 +22,13 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# La canción completa se queda en el equipo; se publica solo el recorte
+assets/multi.*
+
+# El librito de poemas está guardado: solo en el equipo, por ahora
+src/content/poems.js
+src/components/BookPages.jsx
+src/components/Stars.jsx
+src/views/PoemsView.jsx
+src/styles/poems.css

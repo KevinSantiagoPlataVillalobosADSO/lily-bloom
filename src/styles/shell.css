@@ -1,0 +1,248 @@
+/* ── Pieza abierta ───────────────────────────────────────────────────── */
+
+.view {
+  position: fixed;
+  inset: 0;
+  height: 100svh;
+  animation: appear 700ms ease both;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ── Barra superior: transparente, la pieza pasa por debajo ──────────── */
+
+.bar {
+  position: fixed;
+  z-index: 30;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  height: var(--bar);
+  padding: env(safe-area-inset-top) max(0.375rem, env(safe-area-inset-right)) 0
+    max(0.375rem, env(safe-area-inset-left));
+  color: var(--gray-5);
+  pointer-events: none;
+}
+
+.bar__title {
+  flex: 1;
+  margin: 0 0.25rem;
+  font-size: 0.8125rem;
+  text-shadow: 0 0 0.6em var(--gray-0);
+}
+
+.bar__count {
+  font-size: 0.8125rem;
+}
+
+/* Con el menú abierto sobran: las taparía a medias. */
+.bar[data-menu] :is(.bar__button:not(.burger), .bar__count) {
+  visibility: hidden;
+}
+
+.bar__button {
+  position: relative;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1.375rem;
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.bar__button:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.burger i {
+  position: absolute;
+  width: 1.125rem;
+  height: 2px;
+  background: currentColor;
+  transition:
+    transform 350ms var(--ease),
+    opacity 200ms ease;
+}
+
+.burger i:nth-child(1) {
+  transform: translateY(-6px);
+}
+
+.burger i:nth-child(3) {
+  transform: translateY(6px);
+}
+
+.burger[aria-expanded='true'] i:nth-child(1) {
+  transform: rotate(45deg);
+}
+
+.burger[aria-expanded='true'] i:nth-child(2) {
+  opacity: 0;
+}
+
+.burger[aria-expanded='true'] i:nth-child(3) {
+  transform: rotate(-45deg);
+}
+
+/* ── Menú lateral ────────────────────────────────────────────────────── */
+
+.backdrop {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  background: rgb(0 0 0 / 0.6);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 380ms ease,
+    visibility 380ms;
+}
+
+.backdrop[data-open] {
+  opacity: 1;
+  visibility: visible;
+}
+
+.drawer {
+  position: fixed;
+  z-index: 25;
+  inset: 0 auto 0 0;
+  width: min(20rem, 86vw);
+  padding: calc(var(--bar) + 1rem) 0.75rem 1.5rem max(0.75rem, env(safe-area-inset-left));
+  overflow-y: auto;
+  background: var(--gray-1);
+  transform: translateX(-101%);
+  visibility: hidden;
+  transition:
+    transform 420ms var(--ease),
+    visibility 420ms;
+}
+
+.drawer[data-open] {
+  transform: none;
+  visibility: visible;
+}
+
+.drawer__brand {
+  margin: 0 0.875rem 1.5rem;
+  color: var(--gray-6);
+  font: italic 400 1.75rem/1.2 var(--serif);
+}
+
+.drawer__item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  margin-bottom: 0.25rem;
+  padding: 0.875rem;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  color: var(--gray-5);
+  font: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+
+.drawer__item small {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--gray-4);
+  font-size: 0.75rem;
+}
+
+.drawer__item b {
+  color: var(--gray-4);
+  font-size: 0.75rem;
+}
+
+.drawer__item[aria-current] {
+  background: var(--gray-2);
+  color: var(--accent);
+}
+
+@media (hover: hover) {
+  .drawer__item:hover {
+    background: var(--gray-2);
+  }
+
+  .bar__button:hover:not(:disabled) {
+    color: #fff;
+  }
+}
+
+:is(.bar__button, .drawer__item, .tool, .book button, .sheet button, .song button):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* ── Botón de las piezas ─────────────────────────────────────────────── */
+
+.tool {
+  min-width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: 1px solid var(--gray-3);
+  border-radius: 2px;
+  background: var(--gray-1);
+  color: var(--gray-6);
+  font: inherit;
+  font-size: 1.375rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* ── Cielo de caracteres de las páginas de texto ─────────────────────── */
+
+.stars {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: var(--gray-6);
+  font-size: 0.75rem;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.stars i {
+  position: absolute;
+  font-style: normal;
+  opacity: var(--o);
+  animation: twinkle var(--t) ease-in-out var(--d) infinite;
+}
+
+@keyframes twinkle {
+  50% {
+    opacity: calc(var(--o) * 0.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stars i,
+  .view {
+    animation: none;
+  }
+
+  .drawer,
+  .backdrop,
+  .burger i {
+    transition-duration: 1ms;
+  }
+}

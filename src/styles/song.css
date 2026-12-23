@@ -1,0 +1,447 @@
+/* Letra de grosor (100–900) y ancho (62–125 %) variables. */
+@font-face {
+  font-family: 'Archivo';
+  src: url('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: block;
+}
+
+.song {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  gap: 1rem;
+  height: 100%;
+  padding: calc(var(--bar) + 0.5rem) max(1.25rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom))
+    max(1.25rem, env(safe-area-inset-left));
+  background: var(--gray-0);
+  color: #fff;
+  overflow: hidden;
+}
+
+.song__backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Sombra bajo la barra, para que se lea sobre cualquier fondo. */
+.song::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: calc(var(--bar) * 1.4);
+  background: linear-gradient(rgb(8 5 10 / 0.75) 30%, transparent);
+  content: '';
+  pointer-events: none;
+}
+
+.song__start {
+  position: relative;
+  grid-row: 1 / -1;
+  align-self: center;
+  justify-self: center;
+  max-width: 18rem;
+  min-height: 4rem;
+  padding: 1rem 1.75rem;
+  border: 0;
+  border-radius: 2px;
+  background: var(--wine);
+  color: var(--gray-6);
+  font: 700 1.25rem/1.25 'Archivo', sans-serif;
+  text-wrap: balance;
+  cursor: pointer;
+}
+
+.song__show {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* ── La foto: una copia en papel que se revela ───────────────────────── */
+
+.print {
+  flex: none;
+  align-self: center;
+  height: min(58%, 32rem);
+  margin: 0;
+  padding: 0.5rem 0.5rem 1.875rem; /* el borde ancho de abajo, de foto instantánea */
+  border-radius: 2px;
+  background: var(--gray-6);
+  transform: rotate(-1.5deg);
+  animation: drop 420ms var(--ease) backwards;
+}
+
+.print__window {
+  position: relative;
+  height: 100%;
+  aspect-ratio: 1226 / 1443; /* la foto entera, sin la franja negra de la derecha */
+  overflow: hidden;
+  background: var(--gray-2);
+}
+
+.print img {
+  position: absolute;
+  width: auto;
+  max-width: none;
+  height: 100%;
+  animation: develop 1.1s ease backwards;
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-1.5rem) rotate(3deg) scale(1.08);
+  }
+}
+
+@keyframes develop {
+  from {
+    filter: grayscale(1) brightness(1.5) contrast(0.7);
+  }
+}
+
+@media (min-width: 761px), (orientation: landscape) {
+  .song {
+    padding-inline: max(1.25rem, env(safe-area-inset-left), 7vw);
+  }
+}
+
+@media (orientation: landscape) {
+  .song__show[data-photo] {
+    flex-direction: row;
+    align-items: center;
+    gap: clamp(1.5rem, 5vw, 5rem);
+  }
+
+  .print {
+    height: min(94%, 38rem, 44vw);
+  }
+}
+
+@media (orientation: landscape) and (min-height: 600px) {
+  .print {
+    padding: 0.875rem 0.875rem 3.5rem;
+  }
+}
+
+/* ── La letra ────────────────────────────────────────────────────────── */
+
+.lyric {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 0;
+}
+
+.lyric[data-place='top'] {
+  align-items: flex-start;
+}
+
+.lyric[data-place='bottom'] {
+  align-items: flex-end;
+}
+
+.lyric__text {
+  --weight: 900;
+  --width: 75%;
+
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  font-family: 'Archivo', sans-serif;
+  text-shadow:
+    0 0 0.15em rgb(8 5 10 / 0.9),
+    0 0 0.5em rgb(8 5 10 / 0.9);
+}
+
+.lyric__text[data-align='center'] {
+  align-items: center;
+}
+
+.lyric__text[data-align='right'] {
+  align-items: flex-end;
+}
+
+.lyric p {
+  width: max-content;
+  margin: 0;
+  font-weight: 350;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.lyric p:nth-child(even) {
+  font-weight: 700;
+}
+
+.lyric p[data-big] {
+  font-weight: var(--weight);
+  font-stretch: var(--width);
+  letter-spacing: -0.02em;
+  line-height: 0.98;
+  text-shadow: 0 0 0.12em rgb(8 5 10 / 0.65);
+}
+
+.lyric span {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.3em);
+  transition:
+    opacity 140ms ease,
+    transform 320ms var(--ease);
+}
+
+.lyric span[data-on] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Para medir: todo quieto y en su forma más ancha. */
+.lyric__text[data-measure] span {
+  animation: none !important;
+  transition: none !important;
+  font-weight: inherit !important;
+  font-stretch: inherit !important;
+}
+
+/* Se desespera: alta, apretada y temblando. */
+[data-move='shake'] {
+  --width: 62%;
+}
+
+[data-move='shake'] [data-big] span[data-on] {
+  animation: jitter 260ms steps(1) calc(var(--i) * -70ms) infinite;
+}
+
+@keyframes jitter {
+  0% {
+    transform: translate(0.02em, -0.03em) rotate(-2deg);
+  }
+  25% {
+    transform: translate(-0.03em, 0.02em) rotate(1.5deg);
+  }
+  50% {
+    transform: translate(0.01em, 0.04em) rotate(2deg);
+  }
+  75% {
+    transform: translate(-0.01em, -0.02em) rotate(-1deg);
+  }
+}
+
+/* Espera: se va estirando. */
+[data-move='stretch'] {
+  --weight: 800;
+  --width: 125%;
+}
+
+[data-move='stretch'] [data-big] span {
+  animation: stretch 1.3s ease-out backwards;
+}
+
+@keyframes stretch {
+  from {
+    font-weight: 200;
+    font-stretch: 62%;
+  }
+}
+
+/* Tierna: cursiva de libro, como los poemas. */
+.lyric [data-move='serif'] [data-big] {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+[data-move='serif'] span {
+  transition-duration: 420ms, 700ms;
+}
+
+/* Late al mismo compás que el corazón del fondo. */
+[data-move='beat'] {
+  --width: 88%;
+}
+
+[data-move='beat'] [data-big] {
+  animation: beat 741ms ease-out infinite;
+}
+
+[data-move='beat'] [data-big] span {
+  animation: thin 741ms ease-out infinite;
+}
+
+@keyframes beat {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(0.93);
+  }
+}
+
+@keyframes thin {
+  100% {
+    font-weight: 450;
+  }
+}
+
+/* Sube desde abajo, de una. */
+[data-move='rise'] {
+  --width: 100%;
+}
+
+[data-move='rise'] [data-big] span:not([data-on]) {
+  transform: translateY(0.9em) scaleY(1.6);
+}
+
+/* Se queda sin nada: de gruesa a un hilo. */
+[data-move='drain'] {
+  --width: 100%;
+}
+
+[data-move='drain'] [data-big] span {
+  animation: drain 1.35s ease-in forwards;
+}
+
+@keyframes drain {
+  25% {
+    font-weight: 900;
+  }
+  100% {
+    font-weight: 100;
+  }
+}
+
+/* Vibra como una cuerda. */
+[data-move='wave'] [data-big] span[data-on] {
+  animation: wave 900ms ease-in-out calc(var(--i) * -110ms) infinite alternate;
+}
+
+@keyframes wave {
+  from {
+    font-weight: 900;
+    transform: translateY(-0.1em);
+  }
+  to {
+    font-weight: 300;
+    transform: translateY(0.1em);
+  }
+}
+
+/* Se enciende letra por letra. */
+[data-move='lights'] {
+  --width: 70%;
+}
+
+[data-move='lights'] [data-big] {
+  text-transform: uppercase;
+}
+
+[data-move='lights'] [data-big] span {
+  opacity: 0.18;
+  transform: none;
+}
+
+[data-move='lights'] [data-big] span[data-on] {
+  color: #ffe2ae;
+  opacity: 1;
+  text-shadow: 0 0 0.18em rgb(240 180 95 / 0.75);
+}
+
+/* Desfila: cada letra da su paso. */
+[data-move='walk'] {
+  --width: 100%;
+}
+
+[data-move='walk'] [data-big] span[data-on] {
+  animation: walk 640ms ease-in-out calc(var(--i) * 80ms) infinite alternate;
+}
+
+@keyframes walk {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateY(-0.12em) rotate(3deg);
+  }
+}
+
+.song[data-paused] :is(.lyric *, .print, .print img) {
+  animation-play-state: paused;
+}
+
+/* ── Controles ───────────────────────────────────────────────────────── */
+
+.song__controls {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.song__play {
+  flex: none;
+  width: 6.5rem;
+  font-size: 0.875rem;
+}
+
+/* Riel fino con una zona táctil de 48 px. */
+.song input {
+  flex: 1;
+  min-width: 0;
+  height: 3rem;
+  margin: 0;
+  appearance: none;
+  background: linear-gradient(90deg, #fff var(--done), rgb(255 255 255 / 0.35) var(--done)) center / 100% 2px no-repeat;
+  cursor: pointer;
+}
+
+.song input::-webkit-slider-thumb {
+  width: 0.875rem;
+  height: 0.875rem;
+  appearance: none;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.song input::-moz-range-thumb {
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.song input:focus-visible {
+  outline: 2px solid #fff;
+}
+
+.song__error {
+  position: absolute;
+  bottom: 4.5rem;
+  margin: 0 1.25rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--gray-1);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .song :is(.lyric *, .print, .print img) {
+    animation: none !important;
+    transition: none;
+    transform: none;
+  }
+}
