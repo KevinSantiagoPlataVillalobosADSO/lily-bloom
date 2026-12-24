@@ -1,6 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { Drawer } from './components/Drawer';
-import { PIECES } from './content/collection';
+import { visiblePieces } from './content/collection';
 import { readKey } from './content/secretSong';
 import SongView from './views/SongView';
 
@@ -14,7 +14,8 @@ const VIEWS = {
 // `#flor` o, con la clave del secreto detrás, `#flor-CLAVE`.
 const pieceFromHash = () => {
   const [id] = window.location.hash.slice(1).split('-');
-  return PIECES.some((piece) => piece.id === id) ? id : PIECES[0].id;
+  const pieces = visiblePieces();
+  return pieces.some((piece) => piece.id === id) ? id : pieces[0].id;
 };
 
 /** Barra superior, menú lateral y la pieza abierta. */
@@ -24,7 +25,8 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const burger = useRef(null);
 
-  const index = PIECES.findIndex((piece) => piece.id === current);
+  const pieces = visiblePieces();
+  const index = pieces.findIndex((piece) => piece.id === current);
   const View = VIEWS[current];
 
   useEffect(() => {
@@ -69,31 +71,31 @@ export default function App() {
           <i />
           <i />
         </button>
-        <p className="bar__title">{PIECES[index].name}</p>
+        <p className="bar__title">{pieces[index].name}</p>
         <button
           type="button"
           className="bar__button"
           aria-label="Pieza anterior"
           disabled={index === 0}
-          onClick={() => go(PIECES[index - 1].id)}
+          onClick={() => go(pieces[index - 1].id)}
         >
           ‹
         </button>
         <span className="bar__count" aria-hidden="true">
-          {index + 1}/{PIECES.length}
+          {index + 1}/{pieces.length}
         </span>
         <button
           type="button"
           className="bar__button"
           aria-label="Pieza siguiente"
-          disabled={index === PIECES.length - 1}
-          onClick={() => go(PIECES[index + 1].id)}
+          disabled={index === pieces.length - 1}
+          onClick={() => go(pieces[index + 1].id)}
         >
           ›
         </button>
       </header>
 
-      <Drawer open={menuOpen} current={current} onSelect={go} onClose={closeMenu} />
+      <Drawer pieces={pieces} open={menuOpen} current={current} onSelect={go} onClose={closeMenu} />
     </>
   );
 }

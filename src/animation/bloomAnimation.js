@@ -16,6 +16,8 @@ const OPENING_ORDER = [0, 4, 2, 3, 1, 5];
 const CLOSED_TEPAL = { open: 0, curl: 0, flatten: 0, expand: 0, ruffle: 0 };
 const CLOSED_FLOWER = { nod: 0, stamens: 0, rest: 0, dawn: 0 };
 
+const FLINCH = 0.24; // cuánto se encoge con solo tocarla
+
 /**
  * Aceleración orgánica: el capullo cede despacio, se despliega y se asienta
  * con una cola larga. Velocidad nula en ambos extremos.
@@ -37,6 +39,7 @@ export function createBloomController({ reducedMotion = false, onStage, onOpen, 
   const tepals = Array.from({ length: 6 }, () => ({ ...CLOSED_TEPAL }));
   const flower = { ...CLOSED_FLOWER };
   const view = { veil: 0 }; // 0 = negro, 1 = escena visible
+  const fold = { k: 0, night: 0 }; // cuánto la ha cerrado el dedo
   let stage = null;
   let transition = null;
 
@@ -84,6 +87,7 @@ export function createBloomController({ reducedMotion = false, onStage, onOpen, 
   /** Vuelve al capullo desde cualquier punto, también a mitad de apertura. */
   const close = () => {
     stop();
+    fold.k = 0;
     const amount = Math.max(...tepals.map((t) => t.open));
     const length = 0.5 + 1.7 * amount;
     const ease = 'power2.inOut';
@@ -123,6 +127,41 @@ export function createBloomController({ reducedMotion = false, onStage, onOpen, 
     bloom.progress = progress;
     setStage(progress >= 1 ? 'rest' : stageFor(progress));
   };
+
+  // ── El dedo que la cierra ───────────────────────────────────────────────
+  /**
+   * Mientras se mantiene el dedo la flor se recoge y cae la noche; al soltar
+   * vuelve a abrirse. `k` va de 0 (abierta) a 1 (capullo).
+   */
+  const applyFold = () => {
+    const { k, night } = fold;
+    OPENING_ORDER.forEach((tepalIndex, rank) => {
+      const e = Math.min(1, Math.max(0, 1.2 * k - 0.04 * (5 - rank)));
+      const rest = 1 - e * e * (3 - 2 * e);
+      const tip = Math.max(0, 1 - 1.35 * (1 - rest));
+      Object.assign(tepals[tepalIndex], { open: rest, expand: rest, flatten: rest, curl: tip, ruffle: tip });
+    });
+    flower.nod = 1 - k * k * (3 - 2 * k);
+    flower.stamens = Math.max(0, 1 - 1.5 * k);
+    flower.rest = 1 - k;
+    flower.dawn = Math.min(1 - night, 1 - k);
+    bloom.progress = 1 - k;
+  };
+  const foldTo = (steps, onComplete) => {
+    stop();
+    setStage('folding');
+    transition = gsap.timeline({ onUpdate: applyFold, onComplete });
+    steps.forEach((step) => transition.to(fold, step));
+  };
+  const reopen = () =>
+    foldTo(
+      [
+        // Un toque corto también se nota: esa es la pista.
+        ...(fold.k < FLINCH ? [{ k: FLINCH, duration: 0.14, ease: 'sine.out' }] : []),
+        { k: 0, duration: 0.7 + 0.9 * fold.k, ease: 'sine.inOut' },
+      ],
+      () => setStage('rest'),
+    );
 
   // ── Movimiento reducido ─────────────────────────────────────────────────
   /** Cuenta la misma historia con cuatro imágenes fijas y fundidos. */
@@ -182,6 +221,33 @@ export function createBloomController({ reducedMotion = false, onStage, onOpen, 
 
     close,
     seek,
+
+    /** Empieza a cerrarse bajo el dedo. Falso si aún no está lista. */
+    press(onClosed) {
+      if (stage !== 'rest' && stage !== 'folding') return false;
+      foldTo(
+        [
+          { k: Math.max(FLINCH, fold.k), duration: 0.3, ease: 'power2.out' },
+          { k: 1, duration: 0.5 + 2.3 * (1 - fold.k), ease: 'sine.inOut' },
+        ],
+        onClosed,
+      );
+      return true;
+    },
+    letGo: reopen,
+
+    /** Se vuelve a abrir, ya de noche, antes de soltar sus letras. */
+    openAtNight(onComplete) {
+      foldTo([{ night: 1, duration: 0.01 }, { k: 0, duration: 2.1, ease: 'power2.inOut' }], onComplete);
+    },
+
+    /** Se ha deshecho en letras: queda solo el cielo, que se apaga. */
+    scatter() {
+      this.scattered = true;
+      gsap.to(view, { veil: 0, duration: 1.8, delay: 0.5, ease: 'sine.inOut' });
+    },
+    scattered: false,
+    capture: null, // lo llama AsciiRenderer, una vez, con la imagen recién hecha
 
     dispose() {
       stop();

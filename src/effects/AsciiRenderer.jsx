@@ -90,6 +90,12 @@ export function AsciiRenderer({ controller, field, density, samples, viewMesh = 
     cells.uShadowTint.value.lerpColors(SHADOW.night, SHADOW.dawn, controller.flower.dawn);
 
     composer.render(elapsed.current);
+    if (controller.capture) {
+      // Aún no se ha mostrado: en este mismo fotograma el lienzo se puede leer.
+      const { uCell, uOffset } = uniforms;
+      controller.capture({ source: gl.domElement, cell: uCell.value.clone(), offset: uOffset.value.clone() });
+      controller.capture = null;
+    }
     elapsed.current = 0;
     dirty.current = false;
   }, 1);

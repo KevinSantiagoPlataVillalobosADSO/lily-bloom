@@ -16,6 +16,7 @@ const NECK = { closed: [-0.95, 0.1], open: [-0.42, -0.45] }; // (y, z)
 
 /** La planta completa: corola, estambres, tallo y hojas. */
 export function LilyFlower({ controller, breeze }) {
+  const plant = useRef(null);
   const head = useRef(null);
   const geometry = useMemo(() => createPetalGeometry(), []);
   useEffect(() => () => geometry.dispose(), [geometry]);
@@ -32,6 +33,7 @@ export function LilyFlower({ controller, breeze }) {
   );
 
   useFrame(({ clock }) => {
+    plant.current.visible = !controller.scattered;
     const { nod, rest } = controller.flower;
     const time = controller.reducedMotion ? 0 : clock.elapsedTime;
 
@@ -51,7 +53,7 @@ export function LilyFlower({ controller, breeze }) {
   }, -1);
 
   return (
-    <group rotation-y={-0.32}>
+    <group ref={plant} rotation-y={-0.32}>
       <Stem curve={curve} geometry={geometry} />
       <group ref={head}>
         {TEPALS.map((index) => (

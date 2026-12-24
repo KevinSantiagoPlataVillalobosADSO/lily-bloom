@@ -52,6 +52,7 @@ geometría procedural ─► escena 3D ─► celdas + cielo ─► glifos ─�
 | Pedazo de la canción que suena | `START`, `FADE` y `END` en `scripts/clip.mjs`, y luego `npm run clip` |
 | Canción completa y su letra (no se suben) | `assets/multi.mp3` y `assets/multi.lrc`, y luego `npm run lock`, que las cifra en `assets/full.bin` |
 | Secreto: deslizar el botón de pausar a la izquierda abre la canción completa (solo con el enlace que lleva la clave) | `secret` en `src/content/song.js` |
+| Librito escondido: aparece al dejar el dedo sobre la flor hasta que se cierra | `hidden` en `src/content/collection.js`; la caída de letras, en `src/book/letterfall.js` |
 | Poemas, y el dibujo que cierra cada uno | `src/content/poems.js` y `src/content/doodles.js` |
 | Foto | `assets/photo.jpg` |
 | Botón y aspecto de cada verso (palabra grande, movimiento, fondo, foto) | `looks` en `src/content/song.js` |

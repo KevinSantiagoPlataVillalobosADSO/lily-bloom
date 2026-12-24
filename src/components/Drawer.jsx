@@ -1,8 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { PIECES } from '../content/collection';
 
 /** Menú lateral con las piezas de la colección. */
-export function Drawer({ open, current, onSelect, onClose }) {
+export function Drawer({ pieces, open, current, onSelect, onClose }) {
   const panel = useRef(null);
 
   useEffect(() => {
@@ -19,7 +18,7 @@ export function Drawer({ open, current, onSelect, onClose }) {
       <aside ref={panel} id="menu" className="drawer" data-open={open || undefined} inert={!open}>
         <p className="drawer__brand">Para Vale</p>
         <nav aria-label="Colección">
-          {PIECES.map((piece, i) => (
+          {pieces.map((piece, i) => (
             <button
               key={piece.id}
               type="button"

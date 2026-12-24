@@ -63,11 +63,40 @@ body {
   touch-action: none; /* el dedo dibuja ondas en lugar de desplazar la página */
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .lily__canvas {
   position: absolute;
   inset: 0;
+}
+
+/* La flor se cierra bajo el dedo: el mensaje se aparta. */
+.lily[data-found] .lily__card {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 900ms ease,
+    visibility 0s linear 900ms;
+}
+
+.lily[data-found] {
+  pointer-events: none;
+}
+
+/* Las letras de la flor mientras forman el librito, sobre cualquier pieza. */
+.letterfall {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  width: 100%;
+  height: 100svh;
+  pointer-events: none;
+}
+
+.letterfall[data-leaving] {
+  opacity: 0;
+  transition: opacity 1.1s ease 500ms;
 }
 
 /* ── Mensaje ─────────────────────────────────────────────────────────── */

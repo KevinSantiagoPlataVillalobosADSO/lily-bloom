@@ -125,6 +125,25 @@ function stamp(ctx, w, h) {
   ctx.fillText(BOOK.subtitle, w / 2, h * 0.885);
 }
 
+/** La tapa a grandes rasgos, para hacerla con letras: cuánto oro hay en (u, v). */
+export function sketchCover(cols, rows) {
+  const w = 420; // pequeña a propósito: así los trazos salen algo gruesos
+  const h = Math.round((w * COVER.height) / COVER.width);
+  const { image } = paint(w, h, (ctx) => {
+    ctx.fillStyle = '#fff';
+    ctx.strokeStyle = '#fff';
+    stamp(ctx, w, h);
+  });
+  const small = document.createElement('canvas');
+  small.width = cols;
+  small.height = rows;
+  const ctx = small.getContext('2d', { willReadFrequently: true });
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(image, 0, 0, cols, rows);
+  const { data } = ctx.getImageData(0, 0, cols, rows);
+  return { at: (u, v) => data[(Math.floor(v * rows) * cols + Math.floor(u * cols)) * 4 + 3] / 255 };
+}
+
 export function makeSurfaces() {
   const fibers = grain(256, 16, 3);
   const pores = grain(256, 24, 7);

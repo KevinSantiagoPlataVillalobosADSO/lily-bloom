@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import '@fontsource/la-belle-aurore/latin-400.css';
 import { Book, isTap } from '../book/Book';
+import { dismiss, release } from '../book/letterfall';
 import { buildPages } from '../book/pages';
 import { SECTIONS } from '../content/poems';
 import '../styles/poems.css';
@@ -23,7 +24,10 @@ export default function PoemsView() {
       pages: PAGES,
       still: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
       onMove: setAt,
-      onReady: () => setReady(true),
+      onReady: () => {
+        setReady(true);
+        release(); // si venía de la flor, sus letras dejan ver el libro
+      },
     });
     book.current = made;
     const onKey = (event) => {
@@ -35,6 +39,7 @@ export default function PoemsView() {
     return () => {
       window.removeEventListener('keydown', onKey);
       made.dispose();
+      dismiss();
     };
   }, []);
 

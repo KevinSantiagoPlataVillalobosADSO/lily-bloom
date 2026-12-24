@@ -27,13 +27,13 @@ import { HAND, drawLily, writePage } from './ink';
 import { PAGE, ROWS, SEGMENTS, SHEET, restingPoint, shapeBlock, shapeLeaf } from './paperCurve';
 import { makePen } from './pen';
 import { makePetals } from './petals';
+import { CLOSED, FOV, liftFor, placeCamera, reach, readPads } from './pose';
 import { COVER, makeSurfaces, paperMaterial } from './surfaces';
 
 const { PI, sin, cos, acos, min, max, abs, hypot, tan } = Math;
 const clamp = (x) => min(1, max(0, x));
 const mix = (a, b, k) => a + (b - a) * k;
 const TABLE = -COVER.thick;
-const FOV = 30;
 const WRITTEN = 1e4; // reloj de una página que ya se terminó de escribir
 
 function blockGeometry() {
@@ -247,8 +247,7 @@ export class Book {
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
     this.single = width / height < 1.05;
-    const { paddingTop, paddingBottom } = getComputedStyle(this.canvas.parentElement);
-    this.pad = [parseFloat(paddingTop), parseFloat(paddingBottom)]; // lo que tapan la barra y los botones
+    this.room = { width, height, ...readPads(this.canvas.parentElement) };
     this.view = null;
     this.pan = 0;
     this.dirty = true;
@@ -257,28 +256,27 @@ export class Book {
   /** Dónde debería estar la cámara: cerrado, sobre la mesa; abierto, leyendo. */
   wanted() {
     const open = this.cover.t;
-    const [top, bottom] = this.pad;
-    const usable = (this.height - top - bottom) / this.height;
+    const { room } = this;
+    const usable = (room.height - room.top - room.bottom) / room.height;
     const half = tan((FOV * PI) / 360);
-    const reach = (w, h) => max(h / (2 * half * usable), w / (2 * half * this.camera.aspect));
-    const closed = { x: 0.5, w: 1.34, h: 1.86, tilt: 0.3, side: -0.1 };
+    const closed = CLOSED;
     const spread = this.single
       ? { x: 0.49, w: 1.1, h: 1.5, tilt: 0.1, side: 0 }
       : { x: 0, w: 2.3, h: 1.56, tilt: 0.17, side: 0 };
     const flying = this.leaves.reduce((most, leaf) => max(most, sin(PI * leaf.t)), 0);
     // Con el celular acostado la hoja saldría diminuta: se acerca y se recorre.
     const near = this.height / (2 * half * min(340, this.width / 2.3));
-    const read = this.height < 520 && !this.single ? min(near, reach(spread.w, spread.h)) : reach(spread.w, spread.h);
+    const read = this.height < 520 && !this.single ? min(near, reach(room, spread.w, spread.h)) : reach(room, spread.w, spread.h);
     this.slack = max(0, 0.76 - read * half * usable) * open;
     this.pan = min(this.slack, max(-this.slack, this.pan));
-    const far = mix(reach(closed.w, closed.h), read, open) * (1 + 0.05 * flying + 0.1 * sin(PI * open));
+    const far = mix(reach(room, closed.w, closed.h), read, open) * (1 + 0.05 * flying + 0.1 * sin(PI * open));
     const drift = this.still ? 0 : 0.006;
     return {
       x: mix(closed.x, spread.x, open),
       far,
       tilt: mix(closed.tilt, spread.tilt, open) + drift * sin(this.time * 0.5),
       side: mix(closed.side, spread.side, open) + drift * cos(this.time * 0.37),
-      lift: ((top - bottom) / this.height) * far * half + this.pan,
+      lift: liftFor(room, far) + this.pan,
     };
   }
 
@@ -287,11 +285,7 @@ export class Book {
     const k = this.view ? 1 - 0.0012 ** dt : 1;
     this.view ??= { ...goal };
     for (const key of Object.keys(goal)) this.view[key] = mix(this.view[key], goal[key], k);
-    const { x, far, tilt, side, lift } = this.view;
-    this.camera.position.set(x + far * sin(side), lift - far * sin(tilt), far * cos(tilt) * cos(side));
-    this.camera.up.set(0, 1, 0);
-    this.camera.lookAt(x, lift, 0.04);
-    this.camera.updateMatrixWorld();
+    placeCamera(this.camera, this.view);
   }
 
   // ── Fotograma ───────────────────────────────────────────────────────
