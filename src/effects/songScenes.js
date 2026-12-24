@@ -337,4 +337,69 @@ export const SCENES = {
       return step(0.42, 0.85, mass) * 0.9 * step(0, 0.25, p);
     },
   },
+
+  // El momento en que te vi: una galaxia que gira despacio.
+  galaxy: {
+    sky: ['#0b0a18', '#2c1c40'],
+    inks: ['#6a5f95', '#b3a3d8', '#ffe9c8'],
+    cell(out, { x, y, t, col, row }) {
+      const v = y * 1.35; // un poco acostada
+      const r = hypot(x, v);
+      if (r < 0.11 + 0.012 * sin(t * 3)) {
+        out.ink = 2;
+        return 1;
+      }
+      const arm = sin(Math.atan2(v, x) * 2 + Math.log(r) * 4.6 - t * 0.8);
+      const dust = step(0.1, 1, arm) * Math.exp(-r * 0.95) * (0.55 + 0.75 * hash(col, row));
+      if (dust > 0.09) {
+        out.ink = r < 0.34 ? 2 : dust > 0.34 ? 1 : 0;
+        return dust * 1.15;
+      }
+      out.ink = 1;
+      return star(out, col, row, t, 0.04);
+    },
+  },
+
+  // Me lo tuve que callar: una voz que se va quedando sin sonido.
+  mute: {
+    sky: ['#0d0d0f', '#211519'],
+    inks: ['#5c5c62', '#a04a5e', '#d0788a'],
+    cell(out, { x, y, t, p, w, h, col }) {
+      const bar = floor(col / 2);
+      const voice = noise(bar * 0.9, t * 5) * (0.35 + 0.65 * cos((x / w) * PI * 0.5));
+      const tall = h * 0.95 * voice * (1 - step(0.1, 0.92, p)) + 0.03;
+      if (col % 2 || abs(y) > tall) return 0;
+      const edge = abs(y) / tall;
+      out.ink = tall < 0.08 ? 0 : edge > 0.7 ? 2 : 1;
+      out.char = '|';
+      return 0.9;
+    },
+  },
+
+  // Seguro que pierdo: lluvia, y los charcos donde cae.
+  rain: {
+    sky: ['#0a0c11', '#202733'],
+    inks: ['#465266', '#7b8aa0', '#b9c6d8'],
+    cell(out, { x, y, t, h, col, row }) {
+      const ground = h * 0.7;
+      if (y > ground) {
+        const lane = floor((x + 20) * 2.2 + floor(y * 6) * 0.5);
+        const at = (lane + 0.5 - floor(y * 6) * 0.5) / 2.2 - 20;
+        const age = fract(t * 0.9 + hash(lane, floor(y * 6)));
+        const ring = abs(abs(x - at) - age * 0.2);
+        out.ink = ring < 0.035 ? 2 : 0;
+        out.char = ring < 0.035 ? '~' : '-';
+        return ring < 0.035 ? 1 - age * 0.6 : 0.3 * floor(hash(col, row) + 0.45);
+      }
+      const lane = col + floor(row * 0.3); // cae un poco de lado
+      const seed = hash(lane, 12);
+      if (seed > 0.55) return 0;
+      const drop = fract(t * (0.9 + seed) + hash(lane, 4)) * 1.25;
+      const behind = drop - (y + h) / (ground + h);
+      if (behind < 0 || behind > 0.13) return 0;
+      out.ink = behind < 0.035 ? 2 : seed > 0.25 ? 0 : 1;
+      out.char = behind < 0.035 ? '|' : behind < 0.08 ? ':' : '.';
+      return 0.8;
+    },
+  },
 };

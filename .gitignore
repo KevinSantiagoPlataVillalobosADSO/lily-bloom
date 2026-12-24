@@ -23,7 +23,8 @@ dist-ssr
 *.sln
 *.sw?
 
-# La canción completa se queda en el equipo; se publica solo el recorte
+# La canción completa y su clave se quedan en el equipo; se publican el
+# recorte y, cifrada, la completa (assets/full.bin)
 assets/multi.*
 
 # El librito de poemas está guardado: solo en el equipo, por ahora

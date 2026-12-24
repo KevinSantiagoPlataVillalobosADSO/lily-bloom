@@ -1,19 +1,22 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { Drawer } from './components/Drawer';
 import { PIECES } from './content/collection';
+import { readKey } from './content/secretSong';
 import SongView from './views/SongView';
 
 // three.js solo se descarga al abrir la flor.
 const VIEWS = { flor: lazy(() => import('./views/BloomView')), cancion: SongView };
 
+// `#flor` o, con la clave del secreto detrás, `#flor-CLAVE`.
 const pieceFromHash = () => {
-  const id = window.location.hash.slice(1);
+  const [id] = window.location.hash.slice(1).split('-');
   return PIECES.some((piece) => piece.id === id) ? id : PIECES[0].id;
 };
 
 /** Barra superior, menú lateral y la pieza abierta. */
 export default function App() {
   const [current, setCurrent] = useState(pieceFromHash);
+  const [secret, setSecret] = useState(readKey);
   const [menuOpen, setMenuOpen] = useState(false);
   const burger = useRef(null);
 
@@ -21,7 +24,10 @@ export default function App() {
   const View = VIEWS[current];
 
   useEffect(() => {
-    const onHash = () => setCurrent(pieceFromHash());
+    const onHash = () => {
+      setCurrent(pieceFromHash());
+      setSecret(readKey());
+    };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
@@ -39,7 +45,7 @@ export default function App() {
 
   return (
     <>
-      <main key={current} className="view">
+      <main key={`${current} ${secret}`} className="view">
         <Suspense fallback={null}>
           <View />
         </Suspense>
