@@ -4,8 +4,12 @@ import { PIECES } from './content/collection';
 import { readKey } from './content/secretSong';
 import SongView from './views/SongView';
 
-// three.js solo se descarga al abrir la flor.
-const VIEWS = { flor: lazy(() => import('./views/BloomView')), cancion: SongView };
+// three.js solo se descarga al abrir la flor o el librito.
+const VIEWS = {
+  flor: lazy(() => import('./views/BloomView')),
+  poemas: lazy(() => import('./views/PoemsView')),
+  cancion: SongView,
+};
 
 // `#flor` o, con la clave del secreto detrás, `#flor-CLAVE`.
 const pieceFromHash = () => {

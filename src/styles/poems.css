@@ -1,0 +1,174 @@
+.poems {
+  --top: calc(var(--bar) - 0.5rem);
+  --bottom: calc(4.5rem + env(safe-area-inset-bottom));
+
+  position: relative;
+  height: 100%;
+  padding: var(--top) 0 var(--bottom); /* lo libre para el libro: lo lee Book.js */
+  background: #120b0c;
+  overflow: hidden;
+}
+
+.poems__book {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: opacity 900ms ease;
+}
+
+/* Sombra bajo la barra, para que se lea sobre los pétalos. */
+.poems::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: calc(var(--bar) * 1.15);
+  background: linear-gradient(rgb(18 11 12 / 0.85) 35%, transparent);
+  content: '';
+  pointer-events: none;
+}
+
+.poems__book:active {
+  cursor: grabbing;
+}
+
+.poems[data-ready] .poems__book {
+  opacity: 1;
+}
+
+.tools {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0 0.875rem max(0.75rem, env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+
+.tools .tool {
+  border-color: rgb(217 179 108 / 0.35);
+  background: rgb(24 12 14 / 0.82);
+  pointer-events: auto;
+}
+
+.tool--wide {
+  flex: 0 1 15rem;
+  font-size: 0.875rem;
+}
+
+.tools .tool:disabled {
+  color: rgb(235 235 236 / 0.35);
+  cursor: default;
+}
+
+/* ── Elegir un poema: una tarjeta del mismo papel ────────────────────── */
+
+.sheet {
+  width: min(100%, 30rem);
+  max-width: none;
+  max-height: 84svh;
+  margin: auto auto 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: 2px;
+  background: #f1e5ce;
+  color: #1b2140;
+  font: 400 1.5rem/1.3 'La Belle Aurore', cursive;
+}
+
+.sheet::backdrop {
+  background: rgb(12 5 7 / 0.7);
+}
+
+.sheet[open] {
+  animation: rise 380ms var(--ease);
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(3rem);
+    opacity: 0;
+  }
+}
+
+.sheet__body {
+  padding: 0.5rem 1.25rem max(1.5rem, env(safe-area-inset-bottom));
+}
+
+.sheet h2 {
+  margin: 0 0.5rem 0.25rem;
+  color: var(--wine);
+  font: inherit;
+  font-size: 1.875rem;
+}
+
+.sheet section + section {
+  margin-top: 1.25rem;
+}
+
+.sheet section button {
+  display: block;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0.5rem;
+  border: 0;
+  border-bottom: 1px solid rgb(27 33 64 / 0.14);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sheet section button[aria-current] {
+  background: rgb(116 48 63 / 0.12);
+}
+
+.sheet small {
+  display: block;
+  color: #5d5866;
+  font-size: 1.1875rem;
+}
+
+.sheet__close {
+  position: sticky;
+  top: 0;
+  display: block;
+  min-height: 2.75rem;
+  margin-left: auto;
+  padding: 0 0.5rem;
+  border: 0;
+  background: #f1e5ce;
+  color: #3b3440;
+  font: 600 0.8125rem 'Lily Mono', monospace;
+  cursor: pointer;
+}
+
+.sheet button:focus-visible {
+  outline: 2px solid var(--wine);
+  outline-offset: -2px;
+}
+
+@media (min-width: 761px) {
+  .sheet {
+    margin: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poems__book {
+    transition: none;
+  }
+
+  .sheet[open] {
+    animation: none;
+  }
+}

@@ -1,6 +1,6 @@
 # Lily Bloom
 
-Una pequeña colección con dos piezas: la flor y una canción con su letra y una foto.
+Una pequeña colección con tres piezas: la flor, un librito de poemas y una canción con su letra y una foto.
 
 Una flor que no muere: un lirio 3D procedural, dibujado con caracteres ASCII en tiempo real, que florece mientras amanece y se escribe un mensaje.
 
@@ -32,8 +32,9 @@ geometría procedural ─► escena 3D ─► celdas + cielo ─► glifos ─�
 
 | Carpeta | Contenido |
 | --- | --- |
-| `src/views` | Las dos piezas: `BloomView` y `SongView` |
-| `src/content` | Textos: menú y canción |
+| `src/views` | Las tres piezas: `BloomView`, `PoemsView` y `SongView` |
+| `src/content` | Textos: menú, poemas y canción |
+| `src/book` | El librito en 3D: hojas que se doblan, tinta que se escribe sola, tapa, pluma y pétalos |
 | `src/geometry` | Forma botánica, mallas y tubos de Bézier instanciados |
 | `src/materials` | Materiales estándar de three.js con deformación GLSL |
 | `src/shaders` | `ascii.vert`, `ascii.frag`, `cells.frag`, `sky.glsl` y deformaciones |
@@ -51,6 +52,7 @@ geometría procedural ─► escena 3D ─► celdas + cielo ─► glifos ─�
 | Pedazo de la canción que suena | `START`, `FADE` y `END` en `scripts/clip.mjs`, y luego `npm run clip` |
 | Canción completa y su letra (no se suben) | `assets/multi.mp3` y `assets/multi.lrc`, y luego `npm run lock`, que las cifra en `assets/full.bin` |
 | Secreto: deslizar el botón de pausar a la izquierda abre la canción completa (solo con el enlace que lleva la clave) | `secret` en `src/content/song.js` |
+| Poemas, y el dibujo que cierra cada uno | `src/content/poems.js` y `src/content/doodles.js` |
 | Foto | `assets/photo.jpg` |
 | Botón y aspecto de cada verso (palabra grande, movimiento, fondo, foto) | `looks` en `src/content/song.js` |
 | Dibujo de los fondos de la canción | `src/effects/songScenes.js` |
@@ -65,4 +67,4 @@ geometría procedural ─► escena 3D ─► celdas + cielo ─► glifos ─�
 
 Con `prefers-reduced-motion` la flor y el mensaje aparecen completos e inmóviles, y «Vuelve a florecer» muestra la floración como cuatro imágenes fijas con fundidos.
 
-Fuente: JetBrains Mono, licencia SIL OFL 1.1 (`public/fonts/OFL.txt`).
+Fuentes: JetBrains Mono (`public/fonts/OFL.txt`), Archivo y La Belle Aurore, las tres con licencia SIL OFL 1.1.

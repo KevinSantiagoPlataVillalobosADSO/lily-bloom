@@ -26,10 +26,3 @@ dist-ssr
 # La canción completa y su clave se quedan en el equipo; se publican el
 # recorte y, cifrada, la completa (assets/full.bin)
 assets/multi.*
-
-# El librito de poemas está guardado: solo en el equipo, por ahora
-src/content/poems.js
-src/components/BookPages.jsx
-src/components/Stars.jsx
-src/views/PoemsView.jsx
-src/styles/poems.css

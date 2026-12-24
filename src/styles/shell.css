@@ -188,7 +188,7 @@
   }
 }
 
-:is(.bar__button, .drawer__item, .tool, .book button, .sheet button, .song button):focus-visible {
+:is(.bar__button, .drawer__item, .tool, .song button):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
@@ -209,33 +209,7 @@
   cursor: pointer;
 }
 
-/* ── Cielo de caracteres de las páginas de texto ─────────────────────── */
-
-.stars {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  color: var(--gray-6);
-  font-size: 0.75rem;
-  line-height: 1;
-  pointer-events: none;
-}
-
-.stars i {
-  position: absolute;
-  font-style: normal;
-  opacity: var(--o);
-  animation: twinkle var(--t) ease-in-out var(--d) infinite;
-}
-
-@keyframes twinkle {
-  50% {
-    opacity: calc(var(--o) * 0.25);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .stars i,
   .view {
     animation: none;
   }

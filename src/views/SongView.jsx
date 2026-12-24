@@ -17,6 +17,7 @@ const lengthOf = (track) => track.lines.at(-1).start + 5; // mientras llega la d
 
 // Lo que ya se descubrió sigue descubierto en la próxima visita.
 const FOUND = 'cancion-completa';
+const DARK = 3000; // ms en negro al acabar (cae en 2,6 s, en song.css)
 
 /** La canción: letra que se mueve, fondos que la cuentan y la foto. */
 export default function SongView() {
@@ -84,6 +85,18 @@ export default function SongView() {
   useEffect(() => {
     if (found.current) unseal();
   }, [unseal]);
+  // Con todo en negro se vuelve a la pantalla del principio, y el negro se levanta.
+  useEffect(() => {
+    if (!ended || asking) return undefined;
+    const timer = setTimeout(() => {
+      audio.current.currentTime = 0;
+      setTime(0);
+      setStatus('idle');
+      setStarted(false);
+    }, DARK);
+    return () => clearTimeout(timer);
+  }, [ended, asking]);
+
   const retry = () => {
     setSeal('opening');
     unseal();
@@ -91,7 +104,6 @@ export default function SongView() {
 
   const play = () => {
     setStarted(true);
-    if (ended) setTime(0);
     found.current = false;
     if (seal === 'sealed') retry(); // se va abriendo mientras suena el pedazo
     setStatus('loading');
@@ -140,10 +152,9 @@ export default function SongView() {
         onError={() => playing && setStatus('error')}
       />
 
-      {/* Al acabar todo se va a negro y, de a poco, vuelve el botón del principio. */}
-      {started && <div className="song__curtain" data-down={ended || undefined} />}
-      {(!started || ended) && (
-        <button type="button" className="song__start" data-again={ended || undefined} disabled={seal === 'opening'} onClick={play}>
+      {(started || heard) && <div className="song__curtain" data-down={ended || undefined} />}
+      {!started && (
+        <button type="button" className="song__start" data-again={heard || undefined} disabled={seal === 'opening'} onClick={play}>
           {seal === 'opening' ? SONG.secret.opening : SONG.button}
         </button>
       )}

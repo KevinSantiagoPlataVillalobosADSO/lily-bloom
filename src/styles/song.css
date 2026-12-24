@@ -55,7 +55,7 @@
   cursor: pointer;
 }
 
-/* El final: cae el negro y después asoma el botón. */
+/* El final: cae el negro, y al levantarse está otra vez el principio. */
 .song__curtain {
   position: absolute;
   z-index: 3;
@@ -63,23 +63,16 @@
   background: #000;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 900ms ease;
+  transition: opacity 2.8s ease-in-out;
 }
 
 .song__curtain[data-down] {
   opacity: 1;
-  transition: opacity 2.6s ease-in-out;
+  transition-duration: 2.6s;
 }
 
 .song__start[data-again] {
-  position: absolute;
-  z-index: 4;
-  inset: 0;
-  grid-area: auto;
-  width: fit-content;
-  height: fit-content;
-  margin: auto;
-  animation: surface 2.4s ease-in-out 3.2s backwards;
+  animation: surface 1.8s ease-in-out 1.4s backwards;
 }
 
 @keyframes surface {
