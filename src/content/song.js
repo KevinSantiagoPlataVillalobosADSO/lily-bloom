@@ -141,6 +141,7 @@ export const SONG = {
       photo: true,
       takes: [
         { move: 'beat', scene: 'fireflies' },
+        { move: 'rise', scene: 'balloons' },
         { move: 'walk', scene: 'confetti' },
         { move: 'serif', scene: 'lanterns' },
       ],

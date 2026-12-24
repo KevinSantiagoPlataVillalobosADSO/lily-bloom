@@ -706,7 +706,34 @@ export const FULL_SCENES = {
     },
   },
 
-  // Contigo la paso bien (2): confeti.
+  // Contigo la paso bien (2): globos que se sueltan.
+  balloons: {
+    sky: ['#17395c', '#6f9fb8'],
+    inks: ['#d9e8ee', '#e8697a', '#f3b95c', '#ffffff'],
+    cell(out, { x, y, s, w, h }) {
+      for (let i = 0; i < 9; i++) {
+        const size = 0.13 + 0.07 * DICE[i][4];
+        const sway = 0.05 * sin(s * 1.8 + i * 2);
+        const dx = x - (((i * 0.382) % 1) * 2 - 1) * w * 0.92 - sway;
+        if (abs(dx) > size) continue;
+        const dy = y - h * (1.15 - s * (0.34 + 0.3 * DICE[i][6]) - 0.5 * DICE[i][2]);
+        if (hypot(dx / size, dy / (size * 1.2)) < 1) {
+          out.back = 1 + (i % 2);
+          out.solid = 0.92;
+          out.ink = 3;
+          return hypot(dx + size * 0.35, dy + size * 0.45) < 0.045 ? 1 : 0;
+        }
+        const down = dy - size * 1.2;
+        if (down > 0 && down < 0.5 && abs(dx - 0.03 * sin(down * 14 + s * 3)) < 0.021) {
+          out.char = '|';
+          return 0.7;
+        }
+      }
+      return step(0.55, 0.95, clouds(x * 1.1 + s * 0.08, y * 2.4 + 2)) * 0.5;
+    },
+  },
+
+  // Contigo la paso bien (3): confeti.
   confetti: {
     sky: ['#0d2136', '#23587c'],
     inks: ['#ff7b7b', '#ffd166', '#3fd9ac', '#f4f1ff'],
@@ -724,7 +751,7 @@ export const FULL_SCENES = {
     },
   },
 
-  // Contigo la paso bien (3): farolitos que suben.
+  // Contigo la paso bien (4): farolitos que suben.
   lanterns: {
     sky: ['#080a1e', '#3a2442'],
     inks: ['#7a4a2a', '#f0913f', '#ffe2a6', '#54507a'],
