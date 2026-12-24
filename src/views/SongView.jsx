@@ -31,11 +31,13 @@ export default function SongView() {
   const [duration, setDuration] = useState(() => lengthOf(CLIP));
   const [status, setStatus] = useState('idle'); // idle | loading | playing | paused | ended | error
   const [started, setStarted] = useState(false);
+  const [heard, setHeard] = useState(false); // ya la oyó hasta el final
   const [asking, setAsking] = useState(false); // la pantallita del secreto
   const audio = useRef(null);
   const found = useRef(seal === 'opening'); // ya la había descubierto: empieza con ella
 
   const playing = status === 'playing' || status === 'loading';
+  const ended = status === 'ended';
   const { lines } = track;
   const index = Math.max(0, lines.findLastIndex((line) => line.start <= time));
   const line = lines[index];
@@ -89,6 +91,7 @@ export default function SongView() {
 
   const play = () => {
     setStarted(true);
+    if (ended) setTime(0);
     found.current = false;
     if (seal === 'sealed') retry(); // se va abriendo mientras suena el pedazo
     setStatus('loading');
@@ -101,7 +104,6 @@ export default function SongView() {
     const next = Number(event.target.value);
     audio.current.currentTime = next;
     setTime(next);
-    if (status === 'ended') setStatus('paused');
   };
 
   const swap = () => {
@@ -117,7 +119,7 @@ export default function SongView() {
     play();
   };
 
-  const label = { loading: 'Pausar', playing: 'Pausar', ended: 'Otra vez', error: 'Reintentar' }[status] ?? 'Seguir';
+  const label = { loading: 'Pausar', playing: 'Pausar', ended: 'Pausar', error: 'Reintentar' }[status] ?? 'Seguir';
 
   return (
     <div className="song" data-started={started || undefined} data-paused={status === 'paused' || undefined}>
@@ -131,12 +133,17 @@ export default function SongView() {
         onPlaying={() => setStatus('playing')}
         onWaiting={() => setStatus('loading')}
         onPause={(event) => !event.target.ended && setStatus((now) => (now === 'error' ? now : 'paused'))}
-        onEnded={() => setStatus('ended')}
+        onEnded={() => {
+          setStatus('ended');
+          setHeard(true);
+        }}
         onError={() => playing && setStatus('error')}
       />
 
-      {!started && (
-        <button type="button" className="song__start" disabled={seal === 'opening'} onClick={play}>
+      {/* Al acabar todo se va a negro y, de a poco, vuelve el botón del principio. */}
+      {started && <div className="song__curtain" data-down={ended || undefined} />}
+      {(!started || ended) && (
+        <button type="button" className="song__start" data-again={ended || undefined} disabled={seal === 'opening'} onClick={play}>
           {seal === 'opening' ? SONG.secret.opening : SONG.button}
         </button>
       )}
@@ -144,7 +151,7 @@ export default function SongView() {
       {started && (
         <>
           <p className="visually-hidden">{track.text}</p>
-          <div key={`${track.audio} ${index}`} className="song__show" data-photo={line.look.photo}>
+          <div key={`${track.audio} ${index}`} className="song__show" data-photo={line.look.photo} inert={ended}>
             {line.look.photo && (
               <figure className="print">
                 <div className="print__window">
@@ -154,11 +161,11 @@ export default function SongView() {
             )}
             <KineticLine line={line} time={time} />
           </div>
-          <div className="song__controls">
+          <div className="song__controls" inert={ended}>
             <SlideButton
               label={label}
               playing={playing}
-              hint={status === 'ended' && track === CLIP}
+              hint={heard && !ended && track === CLIP}
               onPress={() => (playing ? audio.current.pause() : play())}
               onSecret={seal && (() => setAsking(true))}
             />
