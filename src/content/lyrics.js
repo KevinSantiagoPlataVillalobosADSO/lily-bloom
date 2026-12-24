@@ -40,10 +40,14 @@ function buildRows(text, big) {
 /** Versos listos para dibujar, con el instante de cada letra y su aspecto. */
 export function buildLines(lrc, looks) {
   const lines = parse(lrc);
+  const times = new Map(); // cuántas veces ha salido ya cada aspecto
   return lines.map((line, i) => {
     const gap = (lines[i + 1]?.start ?? line.start + 5) - line.start;
     const pace = Math.min(PACE, (gap * 0.75) / line.text.length);
-    const look = { ...PLAIN, ...looks.find((l) => bare(line.text).includes(bare(l.match))) };
+    const { takes, ...found } = looks.find((l) => bare(line.text).includes(bare(l.match))) ?? {};
+    const turn = times.get(found.match) ?? 0;
+    times.set(found.match, turn + 1);
+    const look = { ...PLAIN, ...found, ...takes?.[turn % takes.length] };
     let at = line.start;
     const rows = buildRows(line.text, look.big).map((row) => {
       const timed = { ...row, start: at };

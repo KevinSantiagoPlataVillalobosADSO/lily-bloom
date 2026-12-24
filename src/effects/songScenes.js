@@ -1,47 +1,7 @@
-/**
- * Los fondos de la canción. Cada escena es una función que dice, para una
- * celda, cuánta tinta lleva y de qué color; `SongBackdrop` la escribe con
- * caracteres. Coordenadas: el centro es (0, 0), el lado corto va de -1 a 1 y
- * `w`, `h` son las medias medidas del lienzo. `t` son segundos y `p` va de 0
- * a 1 a lo largo del verso. `out.char` fuerza un carácter concreto y
- * `out.solid` (0 a 1) rellena la celda con el color `out.back`. `from` es el cielo inicial, que
- * llega a `sky` cuando se cumple la fracción `turn` del verso.
- */
-const { sin, cos, abs, hypot, floor, min, max, PI } = Math;
-const fract = (x) => x - floor(x);
-const clamp = (x) => min(1, max(0, x));
-const step = (a, b, x) => {
-  const k = clamp((x - a) / (b - a));
-  return k * k * (3 - 2 * k);
-};
+import { clamp, clouds, fract, hand, hash, hypot, noise, star, step } from './sceneTools';
+import { FULL_SCENES } from './fullSongScenes';
 
-export const hash = (x, y = 0) => fract(sin(x * 127.1 + y * 311.7) * 43758.5453);
-
-function noise(x, y) {
-  const i = floor(x);
-  const j = floor(y);
-  const u = step(0, 1, x - i);
-  const v = step(0, 1, y - j);
-  const top = hash(i, j) * (1 - u) + hash(i + 1, j) * u;
-  return top * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v;
-}
-const clouds = (x, y) => noise(x, y) * 0.55 + noise(x * 2.1 + 7, y * 2.1) * 0.3 + noise(x * 4.3, y * 4.3 + 3) * 0.15;
-
-/** Distancia de un punto al segmento que sale del origen con ángulo `a`. */
-function hand(x, y, a, length) {
-  const dx = sin(a);
-  const dy = -cos(a);
-  const k = min(length, max(0, x * dx + y * dy));
-  return hypot(x - dx * k, y - dy * k);
-}
-
-/** Estrellas fijas que titilan; devuelve 0 casi siempre. */
-function star(out, col, row, t, amount) {
-  const seed = hash(col, row);
-  if (seed > amount) return 0;
-  out.char = '.+*:'[floor(hash(row, col) * 4)];
-  return 0.35 + 0.5 * sin(t * (1 + seed * 90) + seed * 900) ** 2;
-}
+const { sin, abs, floor, max, PI } = Math;
 
 /** Montañas del atardecer: [centro, cima], en fracciones del lienzo. */
 const PEAKS = [
@@ -53,6 +13,16 @@ const PEAKS = [
   [1.3, 0.26],
 ];
 
+/**
+ * Los fondos del pedazo de la canción, que solo salen en él; los del resto
+ * están en `fullSongScenes.js`. Cada escena es una función que dice, para una
+ * celda, cuánta tinta lleva y de qué color; `SongBackdrop` la escribe con
+ * caracteres. Coordenadas: el centro es (0, 0), el lado corto va de -1 a 1 y
+ * `w`, `h` son las medias medidas del lienzo. `t` son segundos y `p` va de 0
+ * a 1 a lo largo del verso, y `s`, los segundos desde que empezó. `out.char` fuerza un carácter concreto y
+ * `out.solid` (0 a 1) rellena la celda con el color `out.back`. `from` es el cielo inicial, que
+ * llega a `sky` cuando se cumple la fracción `turn` del verso.
+ */
 export const SCENES = {
   // No saber de ti: remolinos que se aprietan cada vez más rápido.
   storm: {
@@ -338,68 +308,5 @@ export const SCENES = {
     },
   },
 
-  // El momento en que te vi: una galaxia que gira despacio.
-  galaxy: {
-    sky: ['#0b0a18', '#2c1c40'],
-    inks: ['#6a5f95', '#b3a3d8', '#ffe9c8'],
-    cell(out, { x, y, t, col, row }) {
-      const v = y * 1.35; // un poco acostada
-      const r = hypot(x, v);
-      if (r < 0.11 + 0.012 * sin(t * 3)) {
-        out.ink = 2;
-        return 1;
-      }
-      const arm = sin(Math.atan2(v, x) * 2 + Math.log(r) * 4.6 - t * 0.8);
-      const dust = step(0.1, 1, arm) * Math.exp(-r * 0.95) * (0.55 + 0.75 * hash(col, row));
-      if (dust > 0.09) {
-        out.ink = r < 0.34 ? 2 : dust > 0.34 ? 1 : 0;
-        return dust * 1.15;
-      }
-      out.ink = 1;
-      return star(out, col, row, t, 0.04);
-    },
-  },
-
-  // Me lo tuve que callar: una voz que se va quedando sin sonido.
-  mute: {
-    sky: ['#0d0d0f', '#211519'],
-    inks: ['#5c5c62', '#a04a5e', '#d0788a'],
-    cell(out, { x, y, t, p, w, h, col }) {
-      const bar = floor(col / 2);
-      const voice = noise(bar * 0.9, t * 5) * (0.35 + 0.65 * cos((x / w) * PI * 0.5));
-      const tall = h * 0.95 * voice * (1 - step(0.1, 0.92, p)) + 0.03;
-      if (col % 2 || abs(y) > tall) return 0;
-      const edge = abs(y) / tall;
-      out.ink = tall < 0.08 ? 0 : edge > 0.7 ? 2 : 1;
-      out.char = '|';
-      return 0.9;
-    },
-  },
-
-  // Seguro que pierdo: lluvia, y los charcos donde cae.
-  rain: {
-    sky: ['#0a0c11', '#202733'],
-    inks: ['#465266', '#7b8aa0', '#b9c6d8'],
-    cell(out, { x, y, t, h, col, row }) {
-      const ground = h * 0.7;
-      if (y > ground) {
-        const lane = floor((x + 20) * 2.2 + floor(y * 6) * 0.5);
-        const at = (lane + 0.5 - floor(y * 6) * 0.5) / 2.2 - 20;
-        const age = fract(t * 0.9 + hash(lane, floor(y * 6)));
-        const ring = abs(abs(x - at) - age * 0.2);
-        out.ink = ring < 0.035 ? 2 : 0;
-        out.char = ring < 0.035 ? '~' : '-';
-        return ring < 0.035 ? 1 - age * 0.6 : 0.3 * floor(hash(col, row) + 0.45);
-      }
-      const lane = col + floor(row * 0.3); // cae un poco de lado
-      const seed = hash(lane, 12);
-      if (seed > 0.55) return 0;
-      const drop = fract(t * (0.9 + seed) + hash(lane, 4)) * 1.25;
-      const behind = drop - (y + h) / (ground + h);
-      if (behind < 0 || behind > 0.13) return 0;
-      out.ink = behind < 0.035 ? 2 : seed > 0.25 ? 0 : 1;
-      out.char = behind < 0.035 ? '|' : behind < 0.08 ? ':' : '.';
-      return 0.8;
-    },
-  },
+  ...FULL_SCENES,
 };

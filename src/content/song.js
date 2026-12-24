@@ -35,9 +35,10 @@ export const SONG = {
    * Cómo se ve cada verso. `match` es una palabra que lo distingue.
    *   big:    lo que se escribe enorme
    *   move:   shake · stretch · serif · beat · rise · drain · wave · lights · walk
-   *   scene:  uno de los fondos de `src/effects/songScenes.js`
+   *   scene:  un fondo de `songScenes.js` o `fullSongScenes.js` (`src/effects`)
    *   place:  top · center · bottom      align: left · center · right
    *   photo:  si aparece la foto
+   *   takes:  lo que cambia cada vez que el verso vuelve a sonar
    */
   looks: [
     { match: 'desespero', big: 'desespero', move: 'shake', scene: 'storm' },
@@ -55,25 +56,116 @@ export const SONG = {
     { match: 'y qué pasó', big: 'qué pasó', move: 'stretch', scene: 'lilac' },
     { match: 'enamoró', big: 'enamoró', move: 'beat', scene: 'lilac', align: 'center', photo: true },
 
-    // Solo en la canción completa.
-    { match: 'te cuento', big: 'cuento', move: 'wave', scene: 'waves', place: 'top' },
-    { match: 'momento', big: 'te ví', move: 'lights', scene: 'galaxy', align: 'center' },
-    { match: 'imaginé', big: 'así', move: 'serif', scene: 'galaxy', align: 'right' },
-    { match: 'te conocí', big: 'te conocí', move: 'rise', scene: 'petals' },
-    { match: 'muero', big: 'me muero', move: 'beat', scene: 'heart', align: 'center' },
-    { match: 'lo que siento', big: 'siento', move: 'beat', scene: 'heart', align: 'center' },
-    { match: 'pierdo', big: 'pierdo', move: 'drain', scene: 'rain', align: 'right' },
+    // Solo en la canción completa. Un verso que vuelve cambia en cada `take`;
+    // ningún fondo se repite, y los de arriba no salen aquí.
+    {
+      match: 'te cuento',
+      big: 'cuento',
+      takes: [
+        { move: 'serif', scene: 'letter', place: 'center', align: 'center' },
+        { move: 'stretch', scene: 'chat', place: 'bottom' },
+        { move: 'rise', scene: 'plane', place: 'bottom', align: 'right' },
+        { move: 'wave', scene: 'vinyl', align: 'center' },
+        { move: 'lights', scene: 'meteors', place: 'bottom' },
+      ],
+    },
+    {
+      match: 'momento',
+      big: 'te ví',
+      align: 'center',
+      takes: [
+        { move: 'lights', scene: 'galaxy' },
+        { move: 'stretch', scene: 'eye', place: 'bottom' },
+      ],
+    },
+    {
+      match: 'imaginé',
+      big: 'así',
+      takes: [
+        { move: 'serif', scene: 'constellation', align: 'right' },
+        { move: 'rise', scene: 'kaleido', align: 'center' },
+      ],
+    },
+    {
+      match: 'te conocí',
+      big: 'te conocí',
+      takes: [
+        { move: 'rise', scene: 'ripples' },
+        { move: 'lights', scene: 'fireworks', place: 'bottom', align: 'center' },
+      ],
+    },
+    {
+      match: 'muero',
+      big: 'me muero',
+      takes: [
+        { move: 'beat', scene: 'pulse', place: 'top', align: 'center' },
+        { move: 'shake', scene: 'fire', place: 'top' },
+      ],
+    },
+    {
+      match: 'lo que siento',
+      big: 'siento',
+      takes: [
+        { move: 'wave', scene: 'tide', place: 'top' },
+        { move: 'rise', scene: 'field', place: 'top', align: 'center' },
+        { move: 'stretch', scene: 'bubbles', align: 'right' },
+        { move: 'beat', scene: 'bloom', align: 'center' },
+      ],
+    },
+    {
+      match: 'pierdo',
+      big: 'pierdo',
+      move: 'drain',
+      takes: [
+        { scene: 'rain', align: 'right' },
+        { scene: 'rain', align: 'left', place: 'bottom' },
+        { scene: 'crumble', align: 'left' },
+        { scene: 'crumble', align: 'right', move: 'shake' },
+        { scene: 'maze', align: 'center' },
+        { scene: 'maze', align: 'right', place: 'top' },
+        { scene: 'candle', align: 'center', place: 'top' },
+        { scene: 'candle', align: 'center', place: 'top' },
+      ],
+    },
     { match: 'confesar', big: 'confesar', move: 'serif', scene: 'mute', align: 'center' },
     { match: 'muchas veces', big: 'muchas veces', move: 'shake', scene: 'mute' },
     { match: 'callar', big: 'callar', move: 'drain', scene: 'mute', align: 'center' },
-    { match: 'miedo', big: 'miedo', move: 'shake', scene: 'storm' },
-    { match: 'amistad', big: 'amistad', move: 'stretch', scene: 'night', place: 'bottom' },
-    { match: 'sienta mal', big: 'mal', move: 'drain', scene: 'rain', align: 'right' },
-    { match: 'nunca', big: 'nunca', move: 'stretch', scene: 'rain' },
-    { match: 'paso bien', big: 'contigo', move: 'beat', scene: 'petals', align: 'center', photo: true },
-    { match: 'digo por qué', big: 'por qué', move: 'rise', scene: 'sunset', place: 'top' },
-    { match: 'hiciste ver', big: 'ver', move: 'lights', scene: 'sunset', place: 'top', align: 'center' },
-    { match: 'fuiste tú', big: 'fuiste tú', move: 'serif', scene: 'galaxy', align: 'center' },
-    { match: 'ahora dime', big: 'pasó-oh-oh', move: 'wave', scene: 'galaxy' },
+    { match: 'miedo', big: 'miedo', move: 'shake', scene: 'tunnel' },
+    { match: 'amistad', big: 'amistad', move: 'stretch', scene: 'wires', place: 'bottom' },
+    { match: 'sienta mal', big: 'mal', move: 'drain', scene: 'snow', align: 'right' },
+    { match: 'nunca', big: 'nunca', move: 'stretch', scene: 'rails', place: 'top' },
+    {
+      match: 'paso bien',
+      big: 'contigo',
+      align: 'center',
+      photo: true,
+      takes: [
+        { move: 'beat', scene: 'fireflies' },
+        { move: 'walk', scene: 'confetti' },
+        { move: 'serif', scene: 'lanterns' },
+      ],
+    },
+    {
+      match: 'digo por qué',
+      big: 'por qué',
+      takes: [
+        { move: 'rise', scene: 'aurora', place: 'bottom' },
+        { move: 'stretch', scene: 'lighthouse', place: 'top' },
+        { move: 'wave', scene: 'rays', place: 'top', align: 'center' },
+        { move: 'serif', scene: 'blinds', align: 'center' },
+      ],
+    },
+    {
+      match: 'hiciste ver',
+      big: 'ver',
+      takes: [
+        { move: 'lights', scene: 'aurora', place: 'bottom', align: 'center' },
+        { move: 'lights', scene: 'lighthouse', place: 'top' },
+        { move: 'beat', scene: 'rays', place: 'top', align: 'center' },
+        { move: 'rise', scene: 'blinds', align: 'center' },
+      ],
+    },
+    { match: 'fuiste tú', big: 'fuiste tú', move: 'serif', scene: 'orbits', align: 'center' },
+    { match: 'ahora dime', big: 'pasó-oh-oh', move: 'wave', scene: 'marks' },
   ],
 };

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { SCENES, hash } from '../effects/songScenes';
+import { hash } from '../effects/sceneTools';
+import { SCENES } from '../effects/songScenes';
 
 const RAMP = ' .,:-=+*#%@';
 const FRAME = 1000 / 25; // 24 imágenes por segundo bastan y cuidan la batería
@@ -87,11 +88,13 @@ export function SongBackdrop({ runs, clock }) {
       cell.w = width / 2 / unit;
       cell.h = height / 2 / unit;
       cell.t = t;
+      cell.cols = cols;
+      cell.rows = rows;
       for (let row = 0; row < rows; row++) {
         // Un texto por color y renglón: mucho más barato que letra por letra.
         const texts = Array(INKS * 2).fill('');
         const top = row * leading;
-        let run = 0; // tramo de celdas rellenas del mismo color
+        let from = 0; // tramo de celdas rellenas del mismo color
         let fill = '';
         let solid = 0;
         const flush = (col, color, alpha) => {
@@ -99,10 +102,10 @@ export function SongBackdrop({ runs, clock }) {
           if (solid) {
             ctx.globalAlpha = solid;
             ctx.fillStyle = fill;
-            ctx.fillRect(run * advance, top, (col - run) * advance, leading + 0.5);
+            ctx.fillRect(from * advance, top, (col - from) * advance, leading + 0.5);
             ctx.globalAlpha = 1;
           }
-          run = col;
+          from = col;
           fill = color;
           solid = alpha;
         };
@@ -113,6 +116,7 @@ export function SongBackdrop({ runs, clock }) {
           cell.col = col;
           cell.x = ((col + 0.5) * advance - width / 2) / unit;
           cell.p = old ? then : now;
+          cell.s = idle ? t : t - (old ? before : run).start;
           out.ink = 0;
           out.char = '';
           out.back = 0;
